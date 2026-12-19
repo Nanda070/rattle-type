@@ -1,4 +1,4 @@
-// rattle-type: тренажёр скорости печати на Rattle (диалект Rust, без доказательств).
+// rattle-type: a typing-speed trainer in Rattle (Rust dialect, no proofs).
 
 #![dialect(Rust)]
 
@@ -6,15 +6,15 @@ use std::io::{self, BufRead, Write};
 use std::time::Instant;
 
 const PHRASES: [&str; 5] = [
-    "змея гремит хвостом, когда к ней подходят слишком близко",
-    "быстрые пальцы не спасут, если глаза смотрят на клавиатуру",
-    "сначала пиши без ошибок, а скорость придёт сама",
-    "компилятор верит только тому, что ты смог доказать",
-    "каждый день по десять минут лучше, чем раз в месяц по три часа",
+    "a rattlesnake shakes its tail when you get too close",
+    "fast fingers will not help if your eyes stay on the keyboard",
+    "type without mistakes first and the speed will follow",
+    "the compiler only believes what you have managed to prove",
+    "ten minutes every day beats three hours once a month",
 ];
 
-/// Расстояние Левенштейна: сколько вставок, удалений и замен отделяет строки.
-/// Пропущенная буква считается одной ошибкой и не портит весь хвост строки.
+/// Levenshtein distance: the insertions, deletions and replacements between two strings.
+/// A skipped letter counts as one mistake and does not spoil the rest of the line.
 fn distance(expected: &[char], typed: &[char]) -> usize {
     let mut row: Vec<usize> = Vec::new();
     for j in 0..typed.len() + 1 {
@@ -34,7 +34,7 @@ fn distance(expected: &[char], typed: &[char]) -> usize {
     row[typed.len()]
 }
 
-/// Точность в процентах от более длинной из двух строк.
+/// Accuracy as a percentage of the longer of the two strings.
 fn accuracy(errors: usize, expected: usize, typed: usize) -> f64 {
     let longest = expected.max(typed);
     if longest == 0 {
@@ -43,7 +43,7 @@ fn accuracy(errors: usize, expected: usize, typed: usize) -> f64 {
     100.0 * (longest - errors) as f64 / longest as f64
 }
 
-/// Слов в минуту: слово считается за 5 верных символов.
+/// Words per minute: a word is 5 correct characters.
 fn words_per_minute(correct: usize, seconds: f64) -> f64 {
     if seconds <= 0.0 {
         return 0.0;
@@ -58,7 +58,7 @@ fn main() {
     let mut seconds_total: f64 = 0.0;
     let mut played: usize = 0;
 
-    println!("rattle-type: перепечатай фразу и нажми Enter. q - выход.");
+    println!("rattle-type: retype the phrase and press Enter. q quits.");
 
     for (number, phrase) in PHRASES.iter().enumerate() {
         println!("\n[{}/{}] {phrase}", number + 1, PHRASES.len());
@@ -86,7 +86,7 @@ fn main() {
         let correct = expected.len().max(typed.len()) - errors;
 
         println!(
-            "ошибок: {errors}, точность: {:.1}%, скорость: {:.0} слов/мин, время: {:.1} с",
+            "mistakes: {errors}, accuracy: {:.1}%, speed: {:.0} wpm, time: {:.1} s",
             accuracy(errors, expected.len(), typed.len()),
             words_per_minute(correct, seconds),
             seconds
@@ -99,7 +99,7 @@ fn main() {
 
     if played > 0 {
         println!(
-            "\nИтого фраз: {played}, средняя скорость: {:.0} слов/мин",
+            "\nPhrases typed: {played}, average speed: {:.0} wpm",
             words_per_minute(correct_total, seconds_total)
         );
     }
@@ -117,11 +117,11 @@ mod tests {
 
     #[test]
     fn counts_edits() {
-        assert_eq!(d("змея", "змея"), 0);
-        assert_eq!(d("змея", "зме"), 1);
-        assert_eq!(d("змея", "зммея"), 1);
-        assert_eq!(d("змея", "змей"), 1);
-        assert_eq!(d("", "аб"), 2);
+        assert_eq!(d("rattle", "rattle"), 0);
+        assert_eq!(d("rattle", "rattl"), 1);
+        assert_eq!(d("rattle", "ratttle"), 1);
+        assert_eq!(d("rattle", "battle"), 1);
+        assert_eq!(d("", "ab"), 2);
         assert_eq!(d("kitten", "sitting"), 3);
     }
 
